@@ -14,10 +14,14 @@ type Group = { key: string; heading: string; passed: boolean; requests: HairRequ
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   await requireSiteAccess();
+  // Requests (resident names, halls, notes) are for stylists and staff only.
+  // Everyone else can send a request but never sees the list.
+  if (!(await isStaff())) return <RequestsAreStaffOnly />;
+
   const { view, q } = await searchParams;
   const showDone = view === "done";
   const query = (typeof q === "string" ? q : "").trim().slice(0, 100);
-  const [all, staff] = await Promise.all([getStore().list(), isStaff()]);
+  const all = await getStore().list();
   const today = todayIn(siteConfig.timeZone);
 
   const waiting = all.filter((r) => r.status === "open");
@@ -33,13 +37,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
     <>
       <AutoRefresh />
 
-      <Link
-        href="/book"
-        className="flex min-h-24 items-center justify-center gap-4 rounded-2xl bg-blue-800 px-6 py-5 text-center text-3xl font-bold text-white shadow-md hover:bg-blue-900 sm:text-4xl"
-      >
-        <span aria-hidden="true" className="text-4xl sm:text-5xl">+</span>
-        Request a hair appointment
-      </Link>
+      <BookButton />
 
       <h1 className="mt-12 text-4xl font-bold">Appointment requests</h1>
 
@@ -65,17 +63,51 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
       <div className="mt-8">
         {showDone ? (
-          <DoneList
-            requests={doneShown}
-            followUps={followUpsByParent(waiting)}
-            staff={staff}
-            today={today}
-            query={query}
-          />
+          <DoneList requests={doneShown} followUps={followUpsByParent(waiting)} today={today} query={query} />
         ) : (
-          <WaitingList groups={groupByWeek(waitingShown, today)} staff={staff} today={today} query={query} />
+          <WaitingList groups={groupByWeek(waitingShown, today)} today={today} query={query} />
         )}
       </div>
+    </>
+  );
+}
+
+function BookButton() {
+  return (
+    <Link
+      href="/book"
+      className="flex min-h-24 items-center justify-center gap-4 rounded-2xl bg-blue-800 px-6 py-5 text-center text-3xl font-bold text-white shadow-md hover:bg-blue-900 sm:text-4xl"
+    >
+      <span aria-hidden="true" className="text-4xl sm:text-5xl">+</span>
+      Request a hair appointment
+    </Link>
+  );
+}
+
+/** What everyone without staff mode sees: the booking button, and where the list went. */
+function RequestsAreStaffOnly() {
+  return (
+    <>
+      <BookButton />
+
+      <section
+        aria-labelledby="requests-heading"
+        className="mt-12 rounded-2xl border-2 border-gray-300 bg-white p-6 shadow-sm sm:p-8"
+      >
+        <h1 id="requests-heading" className="text-4xl font-bold">
+          Appointment requests
+        </h1>
+        <p className="mt-3 text-xl">
+          To keep residents&apos; details private, only stylists and staff can see the requests. Log in with the staff
+          password to see them.
+        </p>
+        <Link
+          href="/staff"
+          className="mt-6 flex min-h-16 items-center justify-center rounded-xl border-2 border-gray-600 bg-white px-6 text-xl font-bold hover:bg-gray-100 sm:inline-flex"
+        >
+          Stylist or staff login
+        </Link>
+      </section>
     </>
   );
 }
@@ -116,7 +148,7 @@ function followUpsByParent(waiting: HairRequest[]): Map<string, HairRequest> {
   return new Map(waiting.filter((r) => r.createdFrom).map((r) => [r.createdFrom!, r]));
 }
 
-function WaitingList({ groups, staff, today, query }: { groups: Group[]; staff: boolean; today: string; query: string }) {
+function WaitingList({ groups, today, query }: { groups: Group[]; today: string; query: string }) {
   if (groups.length === 0) {
     return <Empty>{query ? <>No waiting requests match &ldquo;{query}&rdquo;.</> : "No one is waiting right now."}</Empty>;
   }
@@ -137,7 +169,7 @@ function WaitingList({ groups, staff, today, query }: { groups: Group[]; staff: 
           )}
           <ul className="mt-4 space-y-4">
             {group.requests.map((request) => (
-              <RequestCard key={request.id} request={request} staff={staff} today={today} />
+              <RequestCard key={request.id} request={request} today={today} />
             ))}
           </ul>
         </section>
@@ -149,13 +181,11 @@ function WaitingList({ groups, staff, today, query }: { groups: Group[]; staff: 
 function DoneList({
   requests,
   followUps,
-  staff,
   today,
   query,
 }: {
   requests: HairRequest[];
   followUps: Map<string, HairRequest>;
-  staff: boolean;
   today: string;
   query: string;
 }) {
@@ -168,7 +198,6 @@ function DoneList({
         <RequestCard
           key={request.id}
           request={request}
-          staff={staff}
           today={today}
           followUp={followUps.get(request.id)}
           showWeek
@@ -178,15 +207,14 @@ function DoneList({
   );
 }
 
+/** Only ever rendered in staff mode, so the staff buttons are always shown. */
 function RequestCard({
   request,
-  staff,
   today,
   followUp,
   showWeek,
 }: {
   request: HairRequest;
-  staff: boolean;
   today: string;
   /** For a finished repeat: the next copy that's now waiting. */
   followUp?: HairRequest;
@@ -254,17 +282,15 @@ function RequestCard({
         )}
       </p>
 
-      {staff && (
-        <StaffControls
-          id={request.id}
-          status={request.status}
-          residentName={request.residentName}
-          hall={request.hall}
-          services={request.services}
-          repeats={Boolean(request.repeatWeeks)}
-          nextWeekLabel={request.repeatWeeks ? weekRangeLabel(nextWeekIfDoneOn(request, request.repeatWeeks, today)) : undefined}
-        />
-      )}
+      <StaffControls
+        id={request.id}
+        status={request.status}
+        residentName={request.residentName}
+        hall={request.hall}
+        services={request.services}
+        repeats={Boolean(request.repeatWeeks)}
+        nextWeekLabel={request.repeatWeeks ? weekRangeLabel(nextWeekIfDoneOn(request, request.repeatWeeks, today)) : undefined}
+      />
     </li>
   );
 }

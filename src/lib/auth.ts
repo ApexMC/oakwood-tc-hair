@@ -2,7 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { siteConfig } from "./config";
-import { SITE_COOKIE, STAFF_COOKIE, passwordsMatch, verifyToken, createToken } from "./tokens";
+import { SENT_COOKIE, SITE_COOKIE, STAFF_COOKIE, passwordsMatch, verifyToken, createToken } from "./tokens";
 
 export { SITE_COOKIE, STAFF_COOKIE };
 
@@ -67,6 +67,30 @@ export async function grantStaff(): Promise<void> {
 
 export async function revokeStaff(): Promise<void> {
   (await cookies()).delete(STAFF_COOKIE);
+}
+
+/**
+ * Only staff can see requests. The one exception: the browser that just sent a
+ * request may see that one request on the thank-you page, for a few minutes.
+ */
+const SENT_PATH = "/book/thanks";
+const SENT_MINUTES = 15;
+
+export async function rememberSentRequest(id: string): Promise<void> {
+  const maxAge = SENT_MINUTES * 60;
+  (await cookies()).set(SENT_COOKIE, createToken(`sent:${id}`, sitePassword()!, maxAge), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure,
+    path: SENT_PATH,
+    maxAge,
+  });
+}
+
+export async function justSentRequest(id: string): Promise<boolean> {
+  const site = sitePassword();
+  if (!site) return false;
+  return verifyToken((await cookies()).get(SENT_COOKIE)?.value, `sent:${id}`, site);
 }
 
 export { passwordsMatch };

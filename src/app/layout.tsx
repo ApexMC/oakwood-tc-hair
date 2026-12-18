@@ -67,7 +67,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <div className="border-b-4 border-amber-500 bg-amber-200">
             <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-3">
               <p className="text-lg">
-                <strong>Staff mode is on.</strong> You can mark requests done or delete them.
+                <strong>Staff mode is on.</strong> You can see requests, mark them done or delete them.
               </p>
               <form action={staffLogout}>
                 <button

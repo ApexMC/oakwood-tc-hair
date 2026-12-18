@@ -1,11 +1,11 @@
 # Oakwood Hair Appointments
 
-A simple website for requesting hair appointments at the nursing home. Nurses (or residents themselves) fill in one short form; the visiting stylist sees every request and marks each one done.
+A simple website for requesting hair appointments at the nursing home. Nurses (or residents themselves) fill in one short form; the visiting stylist logs in, sees every request and marks each one done.
 
 - **Large, high-contrast design.** Big text (Atkinson Hyperlegible, a typeface made for low vision), big buttons, a **Text size** switch on every page, and clear error messages that move the cursor to whatever needs fixing.
 - **Two passwords, no accounts.**
-  - The **site password** opens the site. Anyone who has it can request appointments and see all requests.
-  - The **staff password** turns on *staff mode*, which adds **Mark as done**, **Undo** and **Delete** buttons. Mark as done and Delete open a pop-up that asks for the stylist's initials first. Stylists can log in from the "Stylist or staff? Log in here" link at the bottom of the page, or type the staff password on the first screen to do both steps at once.
+  - The **site password** opens the site. Anyone who has it can request appointments, but **can't see any requests**. After sending one, they see what they sent on the "Request sent!" page (only in that browser, for 15 minutes).
+  - The **staff password** turns on *staff mode*, which shows the request list, with **Mark as done**, **Undo** and **Delete** buttons. Mark as done and Delete open a pop-up that asks for the stylist's initials first. Stylists can log in from the "Stylist or staff? Log in here" link at the bottom of the page, or type the staff password on the first screen to do both steps at once.
   - Staff mode turns itself off after 12 hours (in case it's left on at a shared tablet). The site password is remembered on a device for 90 days.
   - Changing either password signs everyone out of that level.
 
@@ -111,5 +111,5 @@ Next.js 16 (App Router) with Tailwind CSS 4.
 | `supabase/migrations/` | The database table and its changes, as SQL, in order. |
 | `src/components/initials-dialog.tsx` | The pop-up that asks for the stylist's initials. |
 | `src/lib/weeks.ts` | Monday–Friday week math in the facility's time zone. |
-| `src/app/page.tsx` | Request list with Waiting / Done tabs. |
+| `src/app/page.tsx` | Request list with Waiting / Done tabs (staff mode only; everyone else sees just the booking button). |
 | `src/app/book/` | The booking form and the "Request sent!" page. |

@@ -7,6 +7,7 @@ import {
   grantStaff,
   isStaff,
   passwordsMatch,
+  rememberSentRequest,
   requireSiteAccess,
   revokeStaff,
   sitePassword,
@@ -115,6 +116,7 @@ export async function createRequest(formData: FormData): Promise<BookingResult> 
     return { errors: { form: "Sorry, the request could not be saved. Please try again in a minute." } };
   }
 
+  await rememberSentRequest(id);
   revalidatePath("/");
   redirect(`/book/thanks?id=${encodeURIComponent(id)}`);
 }

@@ -10,8 +10,10 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 export const SITE_COOKIE = "oakwood_site";
 export const STAFF_COOKIE = "oakwood_staff";
+/** Lets the browser that just sent a request see it on the thank-you page. */
+export const SENT_COOKIE = "oakwood_sent";
 
-type Scope = "site" | "staff";
+type Scope = "site" | "staff" | `sent:${string}`;
 
 function sign(scope: Scope, password: string, expires: number): string {
   const key = `${process.env.SESSION_SECRET ?? ""}\u0000${password}`;

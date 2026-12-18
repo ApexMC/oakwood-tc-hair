@@ -14,7 +14,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <div className="mx-auto max-w-xl rounded-2xl border-2 border-gray-300 bg-white p-6 shadow-sm sm:p-10">
       <h1 className="text-4xl font-bold">Welcome</h1>
-      <p className="mt-3 text-xl">Please type the password to request or view hair appointments.</p>
+      <p className="mt-3 text-xl">Please type the password to request a hair appointment.</p>
+      <p className="mt-2 text-lg text-gray-700">Stylists and staff: type the staff password to see the requests.</p>
 
       {sitePassword() ? (
         <div className="mt-8">

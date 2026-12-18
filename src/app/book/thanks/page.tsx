@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireSiteAccess } from "@/lib/auth";
+import { isStaff, justSentRequest, requireSiteAccess } from "@/lib/auth";
 import { getStore } from "@/lib/store";
 import { RequestDetails } from "@/components/request-details";
 
@@ -8,7 +8,10 @@ export const metadata = { title: "Request sent" };
 export default async function ThanksPage({ searchParams }: PageProps<"/book/thanks">) {
   await requireSiteAccess();
   const { id } = await searchParams;
-  const request = typeof id === "string" ? await getStore().get(id) : null;
+  const staff = await isStaff();
+  // Staff can see any request. Anyone else sees only the one this browser just sent.
+  const allowed = typeof id === "string" && (staff || (await justSentRequest(id)));
+  const request = allowed ? await getStore().get(id) : null;
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -40,7 +43,7 @@ export default async function ThanksPage({ searchParams }: PageProps<"/book/than
           href="/"
           className="flex min-h-20 items-center justify-center rounded-xl border-2 border-gray-600 bg-white px-6 text-center text-2xl font-bold hover:bg-gray-100"
         >
-          See all requests
+          {staff ? "See all requests" : "Done"}
         </Link>
       </div>
     </div>

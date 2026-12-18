@@ -26,14 +26,14 @@ export default async function StaffPage() {
       ) : (
         <>
           <p className="mt-3 text-xl">
-            For stylists and staff only. Staff can mark requests done and delete them. Staff mode turns off by itself
-            after {siteConfig.staffSessionHours} hours.
+            For stylists and staff only. Staff can see the requests, mark them done and delete them. Staff mode turns
+            off by itself after {siteConfig.staffSessionHours} hours.
           </p>
           <div className="mt-8">
             <PasswordForm action={staffLogin} label="Staff password" buttonText="Log in as staff" />
           </div>
           <Link href="/" className="mt-6 inline-block rounded-md py-2 text-lg font-semibold text-blue-800 underline underline-offset-4">
-            ← Back to requests
+            ← Back
           </Link>
         </>
       )}

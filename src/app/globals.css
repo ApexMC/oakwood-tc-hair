@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+}
+
+/*
+ * Text size. Everything on the site is sized in rem, so changing the root
+ * font size scales text, buttons and spacing together.
+ * Normal is already larger than a typical website (20px vs 16px).
+ */
+html {
+  font-size: 118.75%; /* 19px on small phones */
+  -webkit-text-size-adjust: 100%;
+}
+@media (min-width: 640px) {
+  html {
+    font-size: 125%; /* 20px */
+  }
+}
+html[data-text-size="large"] {
+  font-size: 143.75%; /* 23px */
+}
+html[data-text-size="xlarge"] {
+  font-size: 162.5%; /* 26px */
+}
+
+body {
+  background: #eef1f5;
+  color: #111827;
+  line-height: 1.5;
+}
+
+/* A thick, dark focus ring that's easy to see on every background. */
+:focus-visible {
+  outline: 4px solid #111827;
+  outline-offset: 3px;
+}
+.on-dark:focus-visible,
+.on-dark :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* Bigger native checkboxes and radio buttons. */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: #1e40af;
+}
+
+/* The search box has its own big "Clear" button; hide the browser's tiny one. */
+input[type="search"]::-webkit-search-cancel-button {
+  appearance: none;
+}
